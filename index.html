@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Brain on Self-Criticism — Neuroscience Group</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --indigo:       #818CF8;
+            --deep-indigo:  #6366F1;
+            --amber:        #FBBF24;
+            --amber-dk:     #D97706;
+            --rose:         #FDA4AF;
+            --rose-dk:      #F43F5E;
+            --sage:         #6EE7B7;
+            --sage-dk:      #10B981;
+            --midnight:     #1E293B;
+            --slate:        #475569;
+            --warm-gray:    #6B7280;
+            --pearl:        #F8FAFC;
+
+            --grad-mind:    linear-gradient(135deg, #818CF8 0%, #6366F1 100%);
+            --grad-hot:     linear-gradient(135deg, #FBBF24 0%, #F97316 100%);
+            --grad-crit:    linear-gradient(135deg, #FDA4AF 0%, #F43F5E 100%);
+            --grad-compassion: linear-gradient(135deg, #6EE7B7 0%, #10B981 100%);
+            --grad-calm:    linear-gradient(135deg, #818CF8 0%, #C084FC 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #818CF810 0%, #6366F110 100%);
+            min-height: 100vh;
+            color: var(--midnight);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .bg-shape { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.18; pointer-events: none; z-index: 0; }
+        .bg-1 { width: 380px; height: 380px; background: var(--indigo); top: -130px; right: -100px; animation: float 26s infinite ease-in-out; }
+        .bg-2 { width: 420px; height: 420px; background: var(--rose); bottom: -160px; left: -160px; animation: float 22s infinite ease-in-out; animation-delay: -7s; }
+        .bg-3 { width: 260px; height: 260px; background: var(--amber); top: 40%; right: 5%; animation: float 18s infinite ease-in-out; animation-delay: -13s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            33%       { transform: translate(25px,-25px) scale(1.08); }
+            66%       { transform: translate(-18px,18px) scale(0.93); }
+        }
+        @keyframes fadeIn  { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem; position: relative; z-index: 1; }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 2.5rem; animation: fadeIn 0.8s ease both; }
+        .header-eyebrow {
+            display: inline-block; background: rgba(129,140,248,0.15); color: var(--deep-indigo);
+            font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            padding: 0.4rem 1.2rem; border-radius: 50px; margin-bottom: 1rem;
+            border: 1px solid rgba(129,140,248,0.3);
+        }
+        h1 {
+            font-size: 2.6rem; font-weight: 800;
+            background: var(--grad-calm);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1.2; margin-bottom: 0.6rem;
+        }
+        .subtitle { color: var(--warm-gray); font-size: 1.1rem; }
+
+        /* Nav pills */
+        .nav-pills { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+        .nav-pill {
+            padding: 0.65rem 1.6rem; border-radius: 50px; background: white;
+            border: 2px solid transparent; color: var(--slate); cursor: pointer;
+            transition: all 0.3s ease; font-weight: 600; font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+        .nav-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.11); }
+        .nav-pill.active { background: var(--grad-mind); color: white; box-shadow: 0 4px 18px rgba(99,102,241,0.35); }
+
+        /* Pages */
+        .page { display: none; animation: fadeIn 0.55s ease both; }
+        .page.active { display: block; }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.07); margin-bottom: 2rem;
+            position: relative; overflow: hidden; transition: all 0.3s ease;
+        }
+        .card::before { content: ''; position: absolute; top:0; left:0; right:0; height:4px; background: var(--grad-mind); }
+        .card.hot::before    { background: var(--grad-hot); }
+        .card.crit::before   { background: var(--grad-crit); }
+        .card.comp::before   { background: var(--grad-compassion); }
+
+        .card h2 { font-size: 1.5rem; font-weight: 700; color: var(--midnight); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .icon-circle { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; flex-shrink: 0; }
+        .icon-mind { background: var(--grad-mind); }
+        .icon-hot  { background: var(--grad-hot); }
+        .icon-crit { background: var(--grad-crit); }
+        .icon-comp { background: var(--grad-compassion); }
+
+        .timing-badge { font-size: 0.78rem; font-weight: 600; background: rgba(129,140,248,0.12); color: var(--deep-indigo); padding: 0.25rem 0.75rem; border-radius: 50px; border: 1px solid rgba(129,140,248,0.25); margin-left: auto; }
+
+        /* Confidentiality banner */
+        .conf-banner {
+            background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(192,132,252,0.08) 100%);
+            border: 1.5px solid rgba(99,102,241,0.25);
+            border-radius: 16px; padding: 1.25rem 1.5rem;
+            display: flex; align-items: flex-start; gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .conf-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+        .conf-text strong { display: block; color: var(--deep-indigo); font-size: 0.95rem; margin-bottom: 0.3rem; }
+        .conf-text p { color: var(--slate); font-size: 0.9rem; line-height: 1.6; }
+
+        /* Check-in grid */
+        .checkin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+        .checkin-card {
+            padding: 1.5rem; border-radius: 16px; text-align: center;
+            border: 2px solid transparent; transition: all 0.3s ease; cursor: pointer;
+        }
+        .checkin-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .ci-indigo { background: rgba(129,140,248,0.08); border-color: rgba(129,140,248,0.3); }
+        .ci-amber  { background: rgba(251,191,36,0.08);  border-color: rgba(251,191,36,0.3); }
+        .ci-rose   { background: rgba(253,164,175,0.12); border-color: rgba(253,164,175,0.4); }
+        .ci-sage   { background: rgba(110,231,183,0.1);  border-color: rgba(110,231,183,0.35); }
+        .checkin-sym   { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+        .checkin-label { font-size: 1rem; font-weight: 700; color: var(--midnight); margin-bottom: 0.4rem; }
+        .checkin-desc  { font-size: 0.88rem; color: var(--slate); font-style: italic; }
+
+        /* Pass reminder */
+        .pass-reminder { display: flex; align-items: flex-start; gap: 0.75rem; background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.25); padding: 1rem 1.25rem; border-radius: 12px; margin-top: 1.25rem; font-size: 0.92rem; color: var(--slate); }
+        .pass-reminder .sym { color: var(--deep-indigo); font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+        /* Hot take cards */
+        .hot-take-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+        .hot-take-card {
+            background: var(--pearl); border-radius: 16px;
+            border: 1.5px solid rgba(251,191,36,0.2);
+            overflow: hidden; transition: all 0.3s ease;
+        }
+        .hot-take-card:hover { border-color: var(--amber); box-shadow: 0 6px 25px rgba(251,191,36,0.15); }
+        .hot-take-header {
+            padding: 1.25rem 1.5rem; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+            user-select: none;
+        }
+        .hot-take-left { display: flex; align-items: center; gap: 0.75rem; }
+        .take-num {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(251,191,36,0.15); color: var(--amber-dk);
+            font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+        }
+        .take-title { font-weight: 700; font-size: 1rem; color: var(--midnight); }
+        .take-toggle {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(251,191,36,0.12); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--amber-dk); font-size: 1rem; transition: all 0.3s ease; flex-shrink: 0;
+        }
+        .take-toggle.open { background: var(--amber); color: white; transform: rotate(45deg); }
+        .take-body { display: none; padding: 0 1.5rem 1.5rem; color: var(--slate); font-size: 0.95rem; line-height: 1.7; animation: slideUp 0.3s ease both; }
+        .take-body.open { display: block; }
+        .take-body ul { list-style: none; margin-top: 0.75rem; }
+        .take-body ul li { padding: 0.4rem 0 0.4rem 1.25rem; position: relative; }
+        .take-body ul li::before { content: '◆'; position: absolute; left: 0; color: var(--amber); font-size: 0.6rem; top: 0.65rem; }
+        .take-callout {
+            margin-top: 0.85rem; background: white; border-radius: 10px;
+            padding: 0.85rem; font-size: 0.9rem; border-left: 3px solid var(--amber);
+        }
+
+        /* Discussion */
+        .discussion-stack { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.25rem; }
+        .disc-question {
+            background: linear-gradient(135deg, rgba(129,140,248,0.06) 0%, rgba(192,132,252,0.06) 100%);
+            border: 1.5px solid rgba(129,140,248,0.2); border-radius: 14px;
+            padding: 1.25rem 1.5rem; transition: all 0.3s ease;
+        }
+        .disc-question:hover { border-color: rgba(129,140,248,0.4); transform: translateX(4px); }
+        .disc-q-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--deep-indigo); margin-bottom: 0.4rem; }
+        .disc-q-text { color: var(--midnight); font-size: 1rem; font-weight: 500; }
+
+        /* Checkout */
+        .checkout-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .checkout-option {
+            padding: 1.25rem; border-radius: 14px; text-align: center;
+            background: var(--pearl); border: 2px solid transparent;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .checkout-option:hover, .checkout-option.selected {
+            border-color: var(--deep-indigo);
+            box-shadow: 0 4px 16px rgba(99,102,241,0.15);
+            transform: translateY(-2px);
+        }
+        .checkout-sym   { font-size: 1.5rem; display: block; margin-bottom: 0.5rem; }
+        .checkout-label { font-weight: 700; font-size: 0.95rem; color: var(--midnight); margin-bottom: 0.25rem; }
+        .checkout-desc  { font-size: 0.85rem; color: var(--slate); }
+
+        /* Nav buttons */
+        .nav-btns { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .btn {
+            padding: 0.8rem 2rem; border-radius: 50px; border: none; cursor: pointer;
+            font-weight: 700; font-size: 0.95rem; transition: all 0.3s ease;
+            background: var(--grad-mind); color: white;
+            box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(99,102,241,0.4); }
+        .btn-secondary { background: white; color: var(--slate); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .btn-secondary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+
+        /* Crisis footer */
+        .crisis-footer {
+            text-align: center; padding: 1.5rem; margin-top: 1rem;
+            color: var(--warm-gray); font-size: 0.88rem; line-height: 1.7;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 1.9rem; }
+            .container { padding: 1.25rem; }
+            .card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-shape bg-1"></div>
+<div class="bg-shape bg-2"></div>
+<div class="bg-shape bg-3"></div>
+
+<div class="container">
+
+    <div class="header">
+        <div class="header-eyebrow">Neuroscience Group</div>
+        <h1>Your Brain on Self-Criticism</h1>
+        <p class="subtitle">Hot takes from neuroscience, applied to your mental health</p>
+    </div>
+
+    <nav class="nav-pills">
+        <button class="nav-pill active" onclick="showPage(0, this)">Welcome</button>
+        <button class="nav-pill" onclick="showPage(1, this)">The Science</button>
+        <button class="nav-pill" onclick="showPage(2, this)">Discussion</button>
+        <button class="nav-pill" onclick="showPage(3, this)">Closing</button>
+    </nav>
+
+    <!-- PAGE 0: WELCOME -->
+    <div class="page active">
+
+        <div class="card">
+            <h2>
+                <div class="icon-circle icon-mind">◈</div>
+                Welcome
+                <span class="timing-badge">5 min</span>
+            </h2>
+            <p style="color:var(--slate); margin-bottom:1rem;">Today we're looking at what neuroscience actually says about self-criticism, the default mode network, and why your brain treats your inner critic like a real threat. Some of this might surprise you.</p>
+            <p style="color:var(--slate);">This is not a lecture. Bring your reactions, your skepticism, and your own experience. The science is interesting. What you do with it is yours.</p>
+        </div>
+
+        <div class="card">
+            <h2>
+                <div class="icon-circle icon-mind">◇</div>
+                Confidentiality
+            </h2>
+            <div class="conf-banner">
+                <div class="conf-icon">🔒</div>
+                <div class="conf-text">
+                    <strong>What's said here, stays here.</strong>
+                    <p>Everything shared in this group is confidential. That means it does not leave the room. Names, stories, and details shared by anyone in this group are protected. The exception is safety: if there is a risk of harm to yourself or someone else, that changes things. Outside of that, this space is yours.</p>
+                </div>
+            </div>
+            <div class="pass-reminder" style="margin-top:0;">
+                <span class="sym">◆</span>
+                <div>You can pass at any point. No explanation needed. Being in the room counts.</div>
+            </div>
+        </div>
+
+        <div class="card comp">
+            <h2>
+                <div class="icon-circle icon-comp">✦</div>
+                Check-In
+                <span class="timing-badge">8 min</span>
+            </h2>
+            <p style="color:var(--slate);">Share your name and one of the following. Pass is always an option.</p>
+            <div class="checkin-grid">
+                <div class="checkin-card ci-indigo">
+                    <span class="checkin-sym">🧠</span>
+                    <div class="checkin-label">What your inner critic has been saying lately</div>
+                    <div class="checkin-desc">A phrase, a theme, or just a vibe</div>
+                </div>
+                <div class="checkin-card ci-amber">
+                    <span class="checkin-sym">⚡</span>
+                    <div class="checkin-label">One thing you're curious about today</div>
+                    <div class="checkin-desc">About your brain, yourself, or this topic</div>
+                </div>
+                <div class="checkin-card ci-rose">
+                    <span class="checkin-sym">🌡️</span>
+                    <div class="checkin-label">How your nervous system feels right now</div>
+                    <div class="checkin-desc">Flooded, flat, okay, wired, or somewhere in between</div>
+                </div>
+                <div class="checkin-card ci-sage">
+                    <span class="checkin-sym">◇</span>
+                    <div class="checkin-label">Pass</div>
+                    <div class="checkin-desc">You're here and that's enough</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-btns">
+            <span></span>
+            <button class="btn" onclick="showPage(1, document.querySelectorAll('.nav-pill')[1])">The Science →</button>
+        </div>
+    </div>
+
+    <!-- PAGE 1: THE SCIENCE -->
+    <div class="page">
+
+        <div class="card hot">
+            <h2>
+                <div class="icon-circle icon-hot">🔥</div>
+                Hot Takes from Neuroscience
+                <span class="timing-badge">20 min</span>
+            </h2>
+            <p style="color:var(--slate); margin-bottom:0.5rem;">Click each one to open it up. These are things neuroscience actually shows us, explained without the jargon.</p>
+
+            <div class="hot-take-grid">
+
+                <div class="hot-take-card">
+                    <div class="hot-take-header" onclick="toggleTake(this)">
+                        <div class="hot-take-left">
+                            <div class="take-num">01</div>
+                            <div class="take-title">Your brain at rest is not resting</div>
+                        </div>
+                        <button class="take-toggle" tabindex="-1">+</button>
+                    </div>
+                    <div class="take-body">
+                        <p>When you are not focused on a task, your brain activates what's called the <strong>Default Mode Network (DMN)</strong>: a set of regions that light up during mind-wandering, daydreaming, and self-referential thinking. It's sometimes called the "me" network.</p>
+                        <ul>
+                            <li>The DMN is highly active when your mind drifts inward</li>
+                            <li>It is the home of rumination, self-evaluation, and replaying past events</li>
+                            <li>In depression, the DMN becomes overactive and gets stuck in looping negative self-focus</li>
+                            <li>That moment when you go quiet and your brain fills with criticism? That's the DMN doing what it does</li>
+                        </ul>
+                        <div class="take-callout">
+                            <strong>The reframe:</strong> Rumination is not a character flaw. It is what happens when the DMN runs without an anchor. That changes what you do about it.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hot-take-card">
+                    <div class="hot-take-header" onclick="toggleTake(this)">
+                        <div class="hot-take-left">
+                            <div class="take-num">02</div>
+                            <div class="take-title">Your inner critic registers as a real threat</div>
+                        </div>
+                        <button class="take-toggle" tabindex="-1">+</button>
+                    </div>
+                    <div class="take-body">
+                        <p>Self-criticism activates the <strong>amygdala</strong>, the brain's threat detection center, in the same way a physical threat does. Your nervous system does not distinguish between an external danger and your own harsh inner voice.</p>
+                        <ul>
+                            <li>Chronic self-criticism keeps the stress response running constantly</li>
+                            <li>Cortisol and adrenaline stay elevated, which affects memory, mood, and immune function</li>
+                            <li>The body doesn't know the threat is internal. It just knows threat</li>
+                            <li>Shame, specifically, shares neural real estate with physical pain (fMRI research confirms this)</li>
+                        </ul>
+                        <div class="take-callout">
+                            <strong>Paul Gilbert's research:</strong> When we self-criticize, we are both the attacker and the attacked. The brain processes both. That's a significant load to carry.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hot-take-card">
+                    <div class="hot-take-header" onclick="toggleTake(this)">
+                        <div class="hot-take-left">
+                            <div class="take-num">03</div>
+                            <div class="take-title">The DMN can get stuck, and you can unstick it</div>
+                        </div>
+                        <button class="take-toggle" tabindex="-1">+</button>
+                    </div>
+                    <div class="take-body">
+                        <p>When the DMN runs on a loop, trying harder to stop thinking about it typically makes it worse. What actually interrupts DMN dominance is shifting into task-focused attention or directed sensory engagement.</p>
+                        <ul>
+                            <li>Focused tasks (a puzzle, a creative activity, even washing dishes with attention) quiet the DMN</li>
+                            <li>Mindfulness works by training the prefrontal cortex to notice when the DMN has taken over</li>
+                            <li>Physical movement is one of the fastest DMN interrupters we know of</li>
+                            <li>The goal is not to silence the DMN. It's to notice when it's running and shift</li>
+                        </ul>
+                        <div class="take-callout">
+                            <strong>Key idea:</strong> You cannot think your way out of a DMN loop. You move, do, or sense your way out. This is not a failure of willpower. It's neuroscience.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hot-take-card">
+                    <div class="hot-take-header" onclick="toggleTake(this)">
+                        <div class="hot-take-left">
+                            <div class="take-num">04</div>
+                            <div class="take-title">Self-compassion is a different brain state, not a mindset</div>
+                        </div>
+                        <button class="take-toggle" tabindex="-1">+</button>
+                    </div>
+                    <div class="take-body">
+                        <p>Self-compassion does not just feel different from self-criticism. It activates a completely different neural circuit: the mammalian <strong>care and soothing system</strong>, associated with warmth, safety, and oxytocin rather than threat and cortisol.</p>
+                        <ul>
+                            <li>Kristin Neff's research shows self-compassion is associated with lower anxiety, depression, and rumination</li>
+                            <li>It's not about feeling good. It's about moving from the threat system to the care system</li>
+                            <li>The same warmth you might offer a friend can be directed inward. The brain responds similarly</li>
+                            <li>This is a trainable skill, not a personality trait</li>
+                        </ul>
+                        <div class="take-callout">
+                            <strong>The misconception to drop:</strong> Self-compassion is not self-indulgence, lowered standards, or making excuses. Those are threat-system fears. The care system doesn't operate that way.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hot-take-card">
+                    <div class="hot-take-header" onclick="toggleTake(this)">
+                        <div class="hot-take-left">
+                            <div class="take-num">05</div>
+                            <div class="take-title">The inner critic is borrowed, not built-in</div>
+                        </div>
+                        <button class="take-toggle" tabindex="-1">+</button>
+                    </div>
+                    <div class="take-body">
+                        <p>The specific voice of self-criticism is shaped by early experience: the tone, the words, and the standards we heard repeatedly from caregivers, peers, or culture. The brain internalizes these as automatic thought patterns.</p>
+                        <ul>
+                            <li>Neuroplasticity means these patterns were learned and can be changed</li>
+                            <li>The inner critic often sounds most like whoever criticized you most</li>
+                            <li>Recognizing whose voice it is does not instantly make it stop, but it does change your relationship to it</li>
+                            <li>You didn't choose this voice. You don't have to keep it as your own</li>
+                        </ul>
+                        <div class="take-callout">
+                            <strong>Hebb's Law:</strong> Neurons that fire together, wire together. Repeated self-criticism deepens that pathway. Repeated self-compassion builds another one. The question is what you practice.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="btn btn-secondary" onclick="showPage(0, document.querySelectorAll('.nav-pill')[0])">← Welcome</button>
+            <button class="btn" onclick="showPage(2, document.querySelectorAll('.nav-pill')[2])">Discussion →</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: DISCUSSION -->
+    <div class="page">
+
+        <div class="card crit">
+            <h2>
+                <div class="icon-circle icon-crit">◆</div>
+                Discussion
+                <span class="timing-badge">20–25 min</span>
+            </h2>
+            <p style="color:var(--slate); margin-bottom:0.5rem;">These questions are starting points. Go where the conversation goes. Pass is always fine.</p>
+
+            <div class="discussion-stack">
+                <div class="disc-question">
+                    <div class="disc-q-label">Opening round</div>
+                    <div class="disc-q-text">Which of the five hot takes hit closest to home? What made it land?</div>
+                </div>
+                <div class="disc-question">
+                    <div class="disc-q-label">The DMN</div>
+                    <div class="disc-q-text">When does your mind go most negative on its own? What's happening around you when the inner critic gets loudest?</div>
+                </div>
+                <div class="disc-question">
+                    <div class="disc-q-label">The threat response</div>
+                    <div class="disc-q-text">What does your body actually do when your inner critic is loud? Where do you feel it?</div>
+                </div>
+                <div class="disc-question">
+                    <div class="disc-q-label">The borrowed voice</div>
+                    <div class="disc-q-text">If you had to name whose voice your inner critic sounds like, what would you say? You don't have to say the name out loud if you don't want to.</div>
+                </div>
+                <div class="disc-question">
+                    <div class="disc-q-label">Toward self-compassion</div>
+                    <div class="disc-q-text">What gets in the way of treating yourself the way you'd treat someone you actually care about?</div>
+                </div>
+            </div>
+
+            <div class="pass-reminder" style="margin-top:1.5rem;">
+                <span class="sym">◇</span>
+                <div>You can listen without sharing. You can share a little. You can pass with no explanation. Whatever keeps you in the room is the right choice.</div>
+            </div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="btn btn-secondary" onclick="showPage(1, document.querySelectorAll('.nav-pill')[1])">← The Science</button>
+            <button class="btn" onclick="showPage(3, document.querySelectorAll('.nav-pill')[3])">Closing →</button>
+        </div>
+    </div>
+
+    <!-- PAGE 3: CLOSING -->
+    <div class="page">
+
+        <div class="card comp">
+            <h2>
+                <div class="icon-circle icon-comp">✦</div>
+                Closing Check-Out
+                <span class="timing-badge">5–7 min</span>
+            </h2>
+            <p style="color:var(--slate); margin-bottom:1rem;">Share your name and one of the following, or pass.</p>
+            <div class="checkout-options">
+                <div class="checkout-option" onclick="selectCheckout(this)">
+                    <span class="checkout-sym">🧠</span>
+                    <div class="checkout-label">One word</div>
+                    <div class="checkout-desc">How you're leaving today</div>
+                </div>
+                <div class="checkout-option" onclick="selectCheckout(this)">
+                    <span class="checkout-sym">⚡</span>
+                    <div class="checkout-label">One thing</div>
+                    <div class="checkout-desc">That actually surprised you</div>
+                </div>
+                <div class="checkout-option" onclick="selectCheckout(this)">
+                    <span class="checkout-sym">◆</span>
+                    <div class="checkout-label">One shift</div>
+                    <div class="checkout-desc">In how you see your inner critic</div>
+                </div>
+                <div class="checkout-option" onclick="selectCheckout(this)">
+                    <span class="checkout-sym">◇</span>
+                    <div class="checkout-label">Pass</div>
+                    <div class="checkout-desc">"I was here, and that's enough"</div>
+                </div>
+            </div>
+            <div class="pass-reminder" style="margin-top:1.5rem;">
+                <span class="sym">◆</span>
+                <div><strong>Facilitator note:</strong> Your brain is doing a lot, most of it below what you can consciously access. Knowing what's actually happening under the surface changes the conversation you have with yourself. Thanks for being here.</div>
+            </div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="btn btn-secondary" onclick="showPage(2, document.querySelectorAll('.nav-pill')[2])">← Discussion</button>
+            <button class="btn" onclick="showPage(0, document.querySelectorAll('.nav-pill')[0])">Start Over ↺</button>
+        </div>
+    </div>
+
+    <div class="crisis-footer">
+        <strong>Support is always available.</strong><br>
+        Crisis Text Line: <strong>Text HOME to 741741</strong> &nbsp;|&nbsp; 988 Lifeline: <strong>Call or text 988</strong>
+    </div>
+
+</div>
+
+<script>
+    function showPage(index, btn) {
+        document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === index));
+        if (btn) {
+            document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+        } else {
+            document.querySelectorAll('.nav-pill').forEach((p, i) => p.classList.toggle('active', i === index));
+        }
+    }
+
+    function toggleTake(header) {
+        const body = header.nextElementSibling;
+        const btn  = header.querySelector('.take-toggle');
+        const open = body.classList.toggle('open');
+        btn.classList.toggle('open', open);
+    }
+
+    function selectCheckout(el) {
+        document.querySelectorAll('.checkout-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+</script>
+</body>
+</html>
